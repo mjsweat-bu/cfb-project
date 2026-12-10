@@ -1,7 +1,7 @@
-# Streamlit Community Cloud installs this file (the one next to the app), not the
-# repo's requirements.txt. The hosted app only reads the snapshot in
-# dashboard/snapshot/, so it needs no database driver, models or TensorFlow.
-streamlit==1.67.0
+# Enough to run the dashboard API from the snapshot alone (no database, models or TensorFlow):
+#   pip install -r dashboard/requirements.txt
+# The full project environment (requirements.txt) adds the live database and the what-if calculator.
+fastapi==0.165.0
+uvicorn==0.54.0
 pandas==3.0.6
 pyarrow==26.0.1
-altair==6.3.0
