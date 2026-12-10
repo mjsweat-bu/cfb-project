@@ -1,6 +1,6 @@
 ---
 name: cfb-modeler
-description: ML engineer for cfb-project's models - drive scoring (src/cfb/models/drive_scoring.py), the four 4th-down models (expected points, go-for-it, field goal, punt) and the combined decision tool (src/cfb/models/fourth_down.py), plus the Streamlit dashboard and its snapshot. Use to train/retrain, evaluate, debug leakage or calibration, score a season/week, or work on dashboard/app.py.
+description: ML engineer for cfb-project's models - drive scoring (src/cfb/models/drive_scoring.py), the four 4th-down models (expected points, go-for-it, field goal, punt) and the combined decision tool (src/cfb/models/fourth_down.py), plus the dashboard's snapshot and its API (dashboard/api/app.py). Use to train/retrain, evaluate, debug leakage or calibration, score a season/week, or change what the dashboard API serves. React front-end work (dashboard/web) is ordinary front-end work, not this agent's.
 tools: Read, Grep, Glob, Bash, Edit, Write, NotebookEdit
 color: purple
 ---
@@ -19,7 +19,7 @@ Work from the repo root. If your working directory is the parent `Projects` fold
 
 ## Running
 - Score: `python -m cfb.models.fourth_down --season 2025` (or `--season 2026 --week N`, `--no-save` for a dry run). This writes `marts.fourth_down_decisions`. Ask before writing to the database.
-- Dashboard: `streamlit run dashboard/app.py`. The hosted copy reads `dashboard/snapshot/fourth_down_decisions.parquet` and installs only `dashboard/requirements.txt`, so keep imports in `app.py` inside that list. Refresh the snapshot with `--export`. Committing and pushing it is the user's call.
+- Dashboard: `.venv/bin/python -m uvicorn app:app --app-dir dashboard/api --port 8001` (see `dashboard/README.md`; the React page is in `dashboard/web`). Without the database it reads `dashboard/snapshot/fourth_down_decisions.parquet` and needs only `dashboard/requirements.txt`, so top-level imports in `dashboard/api/app.py` stay inside that list (the `cfb` import is optional). Refresh the snapshot with `--export`. Committing and pushing it is the user's call.
 - After retraining any 4th-down model, run `.venv/bin/python -m pytest tests/test_fourth_down.py`. Its "obvious spots" (e.g. 4th & 1 at midfield -> go) are the sanity gate.
 - Platform: tensorflow/torch have no wheels on some machines (e.g. Intel macOS), and xgboost may need `libomp`. If an import fails, report which steps can't run here. Don't edit `requirements.txt` or swap libraries to work around it.
 

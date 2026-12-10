@@ -21,7 +21,7 @@ ep_model.joblib, fg_model.joblib, punt_model.joblib, go_model.keras + go_prep.jo
 Plays come from sql/analysis/fourth_down_decisions.sql. Results are written to
 marts.fourth_down_decisions, one row per play; scoring the same plays again
 replaces their rows. --export copies that table (with each offense's conference)
-to dashboard/snapshot/, which the hosted dashboard reads since it has no database.
+to dashboard/snapshot/, which the dashboard reads when the database isn't available.
 """
 import argparse, os, time, warnings
 from datetime import datetime
@@ -270,7 +270,7 @@ def load_scored(season=None):
 
 
 def export_snapshot(path=SNAPSHOT_PATH):
-    """Every scored season to a Parquet file, for the hosted dashboard."""
+    """Every scored season to a Parquet file, for the dashboard to use without a database."""
     df = load_scored()
     path.parent.mkdir(parents=True, exist_ok=True)
     df.to_parquet(path, index=False)
@@ -293,7 +293,7 @@ if __name__ == "__main__":
     g.add_argument("--postseason", action="store_true", help="bowls and playoffs only")
     p.add_argument("--no-save", action="store_true", help="print the summary without writing the table")
     p.add_argument("--export", action="store_true",
-                   help="write every scored season to dashboard/snapshot/ for the hosted dashboard")
+                   help="write every scored season to dashboard/snapshot/ for the dashboard to use without a database")
     a = p.parse_args()
     if a.season is None and not a.export:
         p.error("give --season to score, --export to write the dashboard snapshot, or both")
@@ -315,4 +315,4 @@ if __name__ == "__main__":
         path, df = export_snapshot()
         seasons = ", ".join(str(s) for s in sorted(df["season"].unique()))
         print(f"exported {len(df):,} rows (seasons {seasons}) to {path} "
-              f"({path.stat().st_size / 1e6:.1f} MB). Commit and push it to update the hosted dashboard.")
+              f"({path.stat().st_size / 1e6:.1f} MB). Commit it to share the data with the repo.")

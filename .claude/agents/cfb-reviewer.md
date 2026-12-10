@@ -29,7 +29,7 @@ Start with `git status` and `git diff` (plus `git diff --cached`; for a branch, 
   - The test season isn't used for tuning.
   - A baseline is reported.
 - **Python**: `read_query` param overrides and the `%` doubling still hold. No `text()` wrapping of regex-bearing SQL.
-- **Dashboard**: imports in `dashboard/app.py` stay within `dashboard/requirements.txt`.
+- **Dashboard**: top-level imports in `dashboard/api/app.py` stay within `dashboard/requirements.txt` (the `cfb` import is optional). `dashboard/web` builds (`npm run build`), and its numbers match the same aggregation in pandas.
 - **Docs**: a new table, mode, query, notebook, or option has its README row.
 - **Secrets (blocker)**: no `.env`, `.api.env`, API key, password, connection string, `*.dump`, or `models/` artifact staged or pasted into code or notebooks. Notebook outputs shouldn't contain credentials either.
 
